@@ -1,136 +1,72 @@
-# Java Reflection JSON Writer
-
-A custom JSON serialization implementation using Java Reflection API to convert Java objects into formatted JSON strings.
+# Java Reflection Method Discovery Demo
 
 ## Overview
+This project demonstrates Java reflection concepts by validating getter and setter methods for data classes. It's designed as an educational tool to help understand how Java reflection can be used to inspect and validate class structures at runtime.
 
-This project demonstrates the practical application of Java Reflection concepts to dynamically inspect and serialize objects at runtime without prior knowledge of their structure.
+## Purpose
+This code serves as a learning resource for:
+- **Java Reflection API**: Understanding how to inspect classes, fields, and methods programmatically
+- **Method Discovery**: Learning how to find and validate methods based on naming conventions
+- **Class Introspection**: Exploring techniques to examine class hierarchies and field declarations
 
-## Java Reflection Concepts Used
+## What It Does
+The `HotelTest` class validates that three domain classes (`Rate`, `Room`, and `Hotel`) follow standard JavaBean conventions by checking:
 
-### 1. **Field Discovery**
+1. **Getter Methods**: Each field has a corresponding `getFieldName()` method that:
+    - Returns the correct type matching the field
+    - Takes no parameters
+
+2. **Setter Methods**: Each field has a corresponding `setFieldName()` method that:
+    - Accepts a single parameter of the field's type
+    - Returns `void`
+
+## Key Reflection Concepts Demonstrated
+
+### 1. Field Discovery
 ```java
-Field[] fields = obj.getClass().getDeclaredFields();
+getAllDeclaredAndInheritedFields(Class<?> targetClass)
 ```
-- Retrieves all declared fields (public, private, protected) from an object's class
-- Enables dynamic discovery of object structure at runtime
+- Recursively retrieves all fields from a class and its parent classes
+- Uses `getDeclaredFields()` to access fields at each level of inheritance
 
-### 2. **Access Control Modification**
+### 2. Method Discovery
 ```java
-field.setAccessible(true);
+buildMethodNameToMethodMap(Class<?> targetClass)
 ```
-- Bypasses Java's access control checks
-- Allows reading private fields that would normally be inaccessible
-- Essential for serializing encapsulated data
+- Uses `getMethods()` to retrieve all public methods
+- Creates a map for efficient method lookup by name
 
-### 3. **Synthetic Field Filtering**
+### 3. Method Validation
+- **Return Type Checking**: `getReturnType()` verifies methods return expected types
+- **Parameter Inspection**: `getParameterCount()` and `getMethod(name, parameterTypes)` validate method signatures
+
+### 4. Naming Convention Validation
+- Automatically constructs expected method names (e.g., field `name` → getter `getName()`)
+- Validates that actual methods match JavaBean naming patterns
+
+## How to Use
+Simply run the `main` method. The validation will:
+- Throw `IllegalStateException` if any validation fails
+- Complete silently if all classes follow proper conventions
 ```java
-if (field.isSynthetic()) {
-    continue;
-}
-```
-- Identifies compiler-generated fields (e.g., for inner classes, lambda expressions)
-- Prevents serialization of internal implementation details
-
-### 4. **Type Introspection**
-```java
-field.getType().isPrimitive()
-field.getType().equals(String.class)
-field.getType().isArray()
-```
-- Determines the type of fields at runtime
-- Enables different serialization strategies based on type
-
-### 5. **Dynamic Field Value Retrieval**
-```java
-field.get(obj)
-```
-- Retrieves the value of a field from an object instance
-- Works with any field type through reflection
-
-### 6. **Array Reflection**
-```java
-Array.getLength(array)
-Array.get(array, index)
-array.getClass().getComponentType()
-```
-- Dynamically handles arrays of unknown size and type
-- Retrieves array elements and component types at runtime
-
-## Features
-
-- **Recursive Object Serialization**: Handles nested objects of any depth
-- **Array Support**: Serializes arrays of primitives, Strings, and complex objects
-- **Pretty Printing**: Generates human-readable JSON with proper indentation
-- **Type Safety**: Properly formats primitives, floating-point numbers, and strings
-- **Primitive Type Handling**: Supports all Java primitive types (int, long, float, double, boolean, short)
-
-## Example Usage
-```java
-Room room1 = new Room("R01", "Deluxe Room", new String[]{"R01_D1", "R01_D2"});
-Room room2 = new Room("R02", "Superior Room", new String[]{"R02_S1", "R02_S2"});
-Hotel hotel = new Hotel("Hilton Colombo", "H01", new Room[]{room1, room2});
-
-String json = convertObjectToJson(hotel, 0);
-System.out.println(json);
-```
-
-### Output
-```json
-{
-	"name":"Hilton Colombo",
-	"id":"H01",
-	"rooms":[
-		{
-			"roomId":"R01",
-			"roomType":"Deluxe Room",
-			"devices":[
-				"R01_D1",
-				"R01_D2"
-			]
-		},
-		{
-			"roomId":"R02",
-			"roomType":"Superior Room",
-			"devices":[
-				"R02_S1",
-				"R02_S2"
-			]
-		}
-	]
+public static void main(String[] args) {
+    validateGetters(Rate.class);
+    validateSetters(Rate.class);
+    
+    validateGetters(Room.class);
+    validateSetters(Room.class);
+    
+    validateGetters(Hotel.class);
+    validateSetters(Hotel.class);
 }
 ```
 
-## Key Methods
+## Educational Value
+This demo is ideal for:
+- Learning Java reflection basics
+- Understanding method introspection
+- Practicing class validation techniques
+- Exploring JavaBean conventions programmatically
 
-- **`convertObjectToJson(Object obj, int indentLevel)`**: Main serialization method that converts any object to JSON
-- **`convertArrayToJson(Object array, int indentLevel)`**: Handles array serialization with proper formatting
-- **`formatPrimitiveValue(Object value, Class<?> type)`**: Formats primitive values according to JSON standards
-- **`formatAsJsonString(String text)`**: Wraps strings in double quotes
-- **`generateIndent(int indentLevel)`**: Creates indentation for pretty printing
-
-## Limitations
-
-- Does not handle circular references
-- Does not support Java Collections (List, Set, Map) - only arrays
-- Limited to fields accessible through reflection
-- No custom serialization annotations support
-- Floating-point numbers are formatted to 2 decimal places
-
-## Learning Objectives
-
-This project is ideal for understanding:
-- How reflection works in Java
-- Runtime type inspection and introspection
-- Dynamic object manipulation
-- Building serialization frameworks
-- Meta-programming concepts in Java
-
-## Requirements
-
-- Java 8 or higher
-- DTO classes: `Hotel` and `Room`
-
-## Exception Handling
-
-The code throws `IllegalAccessException` which must be handled by the caller. This occurs if field access is restricted despite using `setAccessible(true)`.
+## Note
+This is a **demonstration project only**, created for educational purposes to illustrate Java reflection concepts. It's not intended for production use.
